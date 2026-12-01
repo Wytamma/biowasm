@@ -91,6 +91,15 @@ function EM_GO() {
 	export GOFLAGS=-buildvcs=false GOTOOLCHAIN=local
 }
 
+WASI_CONFIGURE_FLAGS="--host=wasm32-wasi"
+# Emulate process IDs/CPU clocks/signals since not supported otherwise
+WASI_CFLAGS="-D_WASI_EMULATED_GETPID -D_WASI_EMULATED_PROCESS_CLOCKS -D_WASI_EMULATED_SIGNAL -Wno-error=implicit-function-declaration -Wno-error=int-conversion"
+WASI_LDFLAGS="-lwasi-emulated-getpid -lwasi-emulated-process-clocks -lwasi-emulated-signal -Wl,--unresolved-symbols=ignore-all"
+function WASI_SDK() {
+	export PATH="/opt/wasi-sdk/bin:$PATH"
+	export CC=wasm32-wasip1-clang CXX=wasm32-wasip1-clang++ AR=llvm-ar RANLIB=llvm-ranlib
+}
+
 # Shared LZMA flags
 LZMA_VERSION="5.2.5"
 DIR_LZMA=../../htslib/src/xz-${LZMA_VERSION}/src/liblzma
@@ -98,5 +107,5 @@ CFLAGS_LZMA="-I${DIR_LZMA}/api -I${DIR_LZMA}/api/lzma"
 LDFLAGS_LZMA="-L${DIR_LZMA}/.libs"
 
 # Export vars and functions
-export EM_FLAGS EM_FLAGS_SIMD EM_FLAGS_GO EMCC_CFLAGS EM_CONFIGURE_FLAGS EM_CMAKE_FLAGS CFLAGS_LZMA LDFLAGS_LZMA;
-export -f EM_GNU_NANOSLEEP EM_GNU_STRCASESTR_LINEAR EM_RUST EM_RUST_FLAGS EM_GO;
+export EM_FLAGS EM_FLAGS_SIMD EM_FLAGS_GO EMCC_CFLAGS EM_CONFIGURE_FLAGS EM_CMAKE_FLAGS CFLAGS_LZMA LDFLAGS_LZMA WASI_CONFIGURE_FLAGS WASI_CFLAGS WASI_LDFLAGS;
+export -f EM_GNU_NANOSLEEP EM_GNU_STRCASESTR_LINEAR EM_RUST EM_RUST_FLAGS EM_GO WASI_SDK;
