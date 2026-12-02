@@ -8,10 +8,10 @@ mkdir $DIR/bin
 TESTED=""
 FAILED=0
 
-# Examples call a program by name, so each .wasm gets a small script that runs it under wasmtime
+# Create script for each tool (need HOME=/ for Go tools like SeqKit)
 for wasm in $PWD/tools/*/wasi/build/*.wasm; do
 	program=$DIR/bin/$(basename $wasm .wasm)
-	printf '#!/bin/sh\nexec wasmtime run --dir . %s "$@"\n' $wasm > $program
+	printf '#!/bin/sh\nexec wasmtime run --dir .::/ --dir /tmp::/tmp --env HOME=/ %s "$@"\n' $wasm > $program
 	chmod +x $program
 done
 
@@ -47,6 +47,38 @@ expect tools/samtools/wasi/examples/1.21.sh \
 	$'x1\t0\tref2\t1\t30\t20M\t*\t0\t0\tAGGTTTTATAAAACAAATAA\t????????????????????' \
 	$'x6\t0\tref2\t14\t30\t23M\t*\t0\t0\tTAATTAAGTCTACAGAGCAACTA\t???????????????????????' \
 	"12 + 0 mapped (100.00% : N/A)"
+
+expect tools/seqtk/wasi/examples/v1.4.sh \
+	$'>r1\nTGCAACGT' \
+	$'r2\t8\t2\t0\t3\t3'
+
+expect tools/wgsim/wasi/examples/a12da3375ff3b51a5594d4b6fa35591173ecc229.sh \
+	"@chr1_358_828_1:0:0_0:0:0_0/1" \
+	"GTAGCTAGCTAGGCTCCGATCGATTAGCAC"
+
+expect tools/fasttree/wasi/examples/v2.2.0.sh \
+	"(c:0.000000005,d:0.138210825,(a:0.065619418,b:0.000000005)0.954:0.138210329);"
+
+expect tools/gfatools/wasi/examples/30ea19b3d513e7bf77b2e8d9a185b88f17eb2a2b.sh \
+	"Number of segments: 2" \
+	"Total segment length: 8" \
+	"GGCC"
+
+expect tools/bcftools/wasi/examples/1.21.sh \
+	$'chr1:200\tC\tT' \
+	$'number of records:\t3'
+
+expect tools/bwa/wasi/examples/v0.7.19.sh \
+	$'read1\t0\tchr1\t31\t60\t100M' \
+	$'read2\t16\tchr1\t201\t60\t100M'
+
+expect tools/minimap2/wasi/examples/v2.22.sh \
+	$'read1\t0\tchr1\t31\t60\t100M' \
+	$'read3\t0\tchr1\t381\t60\t100M'
+
+expect tools/seqkit/wasi/examples/v2.14.0.sh \
+	"seqs.fa  FASTA   DNA          2       10        4        5        6" \
+	$'>a\nNNACGT'
 
 # Should fail if we add an example but don't test it
 for example in tools/*/wasi/examples/*.sh; do

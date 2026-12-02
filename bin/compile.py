@@ -94,6 +94,8 @@ def compile(tool, versions=[], level=0):
 		if args.wasi:
 			exec(f"bin/compile.sh tools/{tool} {branch} wasi")
 			for program in programs:
+				if program.endswith("-simd"):
+					continue
 				exec(f"cp tools/{tool}/wasi/build/{program}.wasm {dir_build}/{program}.wasi.wasm")
 				exec(f"md5sum {dir_build}/{program}.wasi.wasm | sed 's|{DIR_BUILD}/||' >> {DIR_MANIFEST_TEMP}")
 			continue

@@ -92,9 +92,11 @@ function EM_GO() {
 }
 
 WASI_CONFIGURE_FLAGS="--host=wasm32-wasi"
-# Emulate process IDs/CPU clocks/signals since not supported otherwise
-WASI_CFLAGS="-D_WASI_EMULATED_GETPID -D_WASI_EMULATED_PROCESS_CLOCKS -D_WASI_EMULATED_SIGNAL -Wno-error=implicit-function-declaration -Wno-error=int-conversion"
-WASI_LDFLAGS="-lwasi-emulated-getpid -lwasi-emulated-process-clocks -lwasi-emulated-signal -Wl,--unresolved-symbols=ignore-all -Wl,-z,stack-size=5242880 -Wl,--strip-debug"
+# Emulate process IDs/CPU clocks/signals/mmap/ru_maxrss since not supported otherwise
+WASI_CFLAGS="-D_WASI_EMULATED_GETPID -D_WASI_EMULATED_PROCESS_CLOCKS -D_WASI_EMULATED_SIGNAL -D_WASI_EMULATED_MMAN -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Dru_maxrss=ru_utime.tv_sec*0"
+WASI_LDFLAGS="-lwasi-emulated-getpid -lwasi-emulated-process-clocks -lwasi-emulated-signal -lwasi-emulated-mman -lwasi-extras -Wl,--wrap=chmod -Wl,--unresolved-symbols=ignore-all -Wl,-z,stack-size=5242880 -Wl,--strip-debug"
+# Functions that wasi-sdk's libc lacks or that always fail there (mkstemp, mkdtemp, chmod, popen)
+WASI_EXTRAS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wasi-extras.c"
 # Install wasi-sdk on first use, plus the libraries many tools need, so -lz, -lbz2 and -llzma just work
 function WASI_SDK() {
 	echo "Running WASI_SDK..."
@@ -102,35 +104,39 @@ function WASI_SDK() {
 	export CC=wasm32-wasip1-clang CXX=wasm32-wasip1-clang++ AR=llvm-ar RANLIB=llvm-ranlib
 	local sysroot=/opt/wasi-sdk/share/wasi-sysroot
 	local dirs="--prefix=$sysroot --libdir=$sysroot/lib/wasm32-wasip1 --includedir=$sysroot/include/wasm32-wasip1"
-	[[ -e $sysroot/lib/wasm32-wasip1/liblzma.a ]] && return
+	if [[ ! -e $sysroot/lib/wasm32-wasip1/liblzma.a ]]; then
+		mkdir -p /opt/wasi-sdk
+		curl -sSfL "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-$(uname -m | sed s/aarch64/arm64/)-linux.tar.gz" \
+			| tar -xz -C /opt/wasi-sdk --strip-components=1
 
-	mkdir -p /opt/wasi-sdk
-	curl -sSfL "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sdk-34.0-$(uname -m | sed s/aarch64/arm64/)-linux.tar.gz" \
-		| tar -xz -C /opt/wasi-sdk --strip-components=1
+		(
+			cd /tmp
+			curl -sSfL https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz | tar -xz
+			cd zlib-1.3.1
+			./configure --static $dirs
+			make install
+		)
+		(
+			cd /tmp
+			curl -sSfL https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz | tar -xz
+			cd bzip2-1.0.8
+			make libbz2.a CC=$CC AR=$AR RANLIB=$RANLIB
+			cp libbz2.a $sysroot/lib/wasm32-wasip1/
+			cp bzlib.h $sysroot/include/wasm32-wasip1/
+		)
+		(
+			cd /tmp
+			curl -sSfL https://github.com/tukaani-project/xz/releases/download/v5.8.4/xz-5.8.4.tar.gz | tar -xz
+			cd xz-5.8.4
+			./configure $WASI_CONFIGURE_FLAGS $dirs --disable-shared --disable-threads --disable-nls --disable-doc --disable-scripts \
+				--disable-xz --disable-xzdec --disable-lzmadec --disable-lzmainfo --disable-lzma-links
+			make install
+		)
+	fi
 
-	(
-		cd /tmp
-		curl -sSfL https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz | tar -xz
-		cd zlib-1.3.1
-		./configure --static $dirs
-		make install
-	)
-	(
-		cd /tmp
-		curl -sSfL https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz | tar -xz
-		cd bzip2-1.0.8
-		make libbz2.a CC=$CC AR=$AR RANLIB=$RANLIB
-		cp libbz2.a $sysroot/lib/wasm32-wasip1/
-		cp bzlib.h $sysroot/include/wasm32-wasip1/
-	)
-	(
-		cd /tmp
-		curl -sSfL https://github.com/tukaani-project/xz/releases/download/v5.8.4/xz-5.8.4.tar.gz | tar -xz
-		cd xz-5.8.4
-		./configure $WASI_CONFIGURE_FLAGS $dirs --disable-shared --disable-threads --disable-nls --disable-doc --disable-scripts \
-			--disable-xz --disable-xzdec --disable-lzmadec --disable-lzmainfo --disable-lzma-links
-		make install
-	)
+	# Rebuilt every time, so that a change to wasi-extras.c is picked up
+	$CC -O2 -c "$WASI_EXTRAS" -o /tmp/wasi-extras.o
+	$AR rcs $sysroot/lib/wasm32-wasip1/libwasi-extras.a /tmp/wasi-extras.o
 }
 
 # Shared LZMA flags
@@ -140,5 +146,5 @@ CFLAGS_LZMA="-I${DIR_LZMA}/api -I${DIR_LZMA}/api/lzma"
 LDFLAGS_LZMA="-L${DIR_LZMA}/.libs"
 
 # Export vars and functions
-export EM_FLAGS EM_FLAGS_SIMD EM_FLAGS_GO EMCC_CFLAGS EM_CONFIGURE_FLAGS EM_CMAKE_FLAGS CFLAGS_LZMA LDFLAGS_LZMA WASI_CONFIGURE_FLAGS WASI_CFLAGS WASI_LDFLAGS;
+export EM_FLAGS EM_FLAGS_SIMD EM_FLAGS_GO EMCC_CFLAGS EM_CONFIGURE_FLAGS EM_CMAKE_FLAGS CFLAGS_LZMA LDFLAGS_LZMA WASI_CONFIGURE_FLAGS WASI_CFLAGS WASI_LDFLAGS WASI_EXTRAS;
 export -f EM_GNU_NANOSLEEP EM_GNU_STRCASESTR_LINEAR EM_RUST EM_RUST_FLAGS EM_GO WASI_SDK;
