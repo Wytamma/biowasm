@@ -95,6 +95,18 @@ WASI_CONFIGURE_FLAGS="--host=wasm32-wasi"
 # Emulate process IDs/CPU clocks/signals/mmap/ru_maxrss since not supported otherwise
 WASI_CFLAGS="-D_WASI_EMULATED_GETPID -D_WASI_EMULATED_PROCESS_CLOCKS -D_WASI_EMULATED_SIGNAL -D_WASI_EMULATED_MMAN -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Dru_maxrss=ru_utime.tv_sec*0"
 WASI_LDFLAGS="-lwasi-emulated-getpid -lwasi-emulated-process-clocks -lwasi-emulated-signal -lwasi-emulated-mman -lwasi-extras -Wl,--wrap=chmod -Wl,--unresolved-symbols=ignore-all -Wl,-z,stack-size=5242880 -Wl,--strip-debug"
+# For tools written with x86 SSE calls: Emscripten's headers turn those into WebAssembly SIMD
+WASI_SIMD_CFLAGS="-msimd128 -D__SSE__ -D__SSE2__ -D__SSE3__ -D__SSSE3__ -D__SSE4_1__ -isystem $EMSDK/upstream/emscripten/system/include/compat"
+# Rust tools: like EM_RUST, for Rust's WASI target
+function WASI_RUST() {
+	echo "Running WASI_RUST..."
+	command -v cargo > /dev/null || {
+		curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "${RUST_VERSION:-1.91.0}"
+		. "$HOME/.cargo/env"
+	}
+	rustup target add wasm32-wasip1
+}
+
 # Functions that wasi-sdk's libc lacks or that always fail there (mkstemp, mkdtemp, chmod, popen)
 WASI_EXTRAS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wasi-extras.c"
 # Install wasi-sdk on first use, plus the libraries many tools need, so -lz, -lbz2 and -llzma just work
@@ -146,5 +158,5 @@ CFLAGS_LZMA="-I${DIR_LZMA}/api -I${DIR_LZMA}/api/lzma"
 LDFLAGS_LZMA="-L${DIR_LZMA}/.libs"
 
 # Export vars and functions
-export EM_FLAGS EM_FLAGS_SIMD EM_FLAGS_GO EMCC_CFLAGS EM_CONFIGURE_FLAGS EM_CMAKE_FLAGS CFLAGS_LZMA LDFLAGS_LZMA WASI_CONFIGURE_FLAGS WASI_CFLAGS WASI_LDFLAGS WASI_EXTRAS;
-export -f EM_GNU_NANOSLEEP EM_GNU_STRCASESTR_LINEAR EM_RUST EM_RUST_FLAGS EM_GO WASI_SDK;
+export EM_FLAGS EM_FLAGS_SIMD EM_FLAGS_GO EMCC_CFLAGS EM_CONFIGURE_FLAGS EM_CMAKE_FLAGS CFLAGS_LZMA LDFLAGS_LZMA WASI_CONFIGURE_FLAGS WASI_CFLAGS WASI_LDFLAGS WASI_SIMD_CFLAGS WASI_EXTRAS;
+export -f EM_GNU_NANOSLEEP EM_GNU_STRCASESTR_LINEAR EM_RUST EM_RUST_FLAGS EM_GO WASI_SDK WASI_RUST;

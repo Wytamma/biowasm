@@ -1,28 +1,16 @@
-diff --git a/Makefile.simde b/Makefile.simde
-index ae7ff4a..9b012ac 100644
---- a/Makefile.simde
-+++ b/Makefile.simde
-@@ -49,16 +49,16 @@ sdust:sdust.c kalloc.o kalloc.h kdq.h kvec.h kseq.h ketopt.h sdust.h
- 		$(CC) -D_SDUST_MAIN $(CFLAGS) $< kalloc.o -o $@ -lz
+diff --git a/Makefile b/Makefile
+index 4118616..4dff700 100644
+--- a/Makefile
++++ b/Makefile
+@@ -60,7 +60,7 @@ sdust:sdust.c kalloc.o kalloc.h kdq.h kvec.h kseq.h ketopt.h sdust.h
  
- ksw2_ll_simde.o:ksw2_ll_sse.c ksw2.h kalloc.h
+ ifeq ($(arm_neon),)   # if arm_neon is defined, compile this target with the default setting (i.e. no -msse2)
+ ksw2_ll_sse.o:ksw2_ll_sse.c ksw2.h kalloc.h
 -		$(CC) -c $(CFLAGS) -msse2 $(CPPFLAGS) $(INCLUDES) $< -o $@
-+		$(CC) -c $(CFLAGS) -D__SSE2__  $(CPPFLAGS) $(INCLUDES) $< -o $@
++		$(CC) -c $(CFLAGS) $(CPPFLAGS) $(INCLUDES) $< -o $@
+ endif
  
- ksw2_extz2_simde.o:ksw2_extz2_sse.c ksw2.h kalloc.h
--		$(CC) -c $(CFLAGS) -msse4.1 $(CPPFLAGS) $(INCLUDES) $< -o $@
-+		$(CC) -c $(CFLAGS) -D__SSE2__ -D__SSE4_1__ $(CPPFLAGS) $(INCLUDES) $< -o $@
- 
- ksw2_extd2_simde.o:ksw2_extd2_sse.c ksw2.h kalloc.h
--		$(CC) -c $(CFLAGS) -msse4.1 $(CPPFLAGS) $(INCLUDES) $< -o $@
-+		$(CC) -c $(CFLAGS) -D__SSE2__ -D__SSE4_1__ $(CPPFLAGS) $(INCLUDES) $< -o $@
- 
- ksw2_exts2_simde.o:ksw2_exts2_sse.c ksw2.h kalloc.h
--		$(CC) -c $(CFLAGS) -msse4.1 $(CPPFLAGS) $(INCLUDES) $< -o $@
-+		$(CC) -c $(CFLAGS) -D__SSE2__ -D__SSE4_1__ $(CPPFLAGS) $(INCLUDES) $< -o $@
- 
- # other non-file targets
- 
+ ksw2_extz2_sse41.o:ksw2_extz2_sse.c ksw2.h kalloc.h
 diff --git a/kthread.c b/kthread.c
 index ffdf940..51384d0 100644
 --- a/kthread.c
@@ -96,7 +84,7 @@ index ffdf940..51384d0 100644
  
  	pthread_mutex_destroy(&aux.mutex);
 diff --git a/main.c b/main.c
-index 3c62576..884ffbe 100644
+index 3c62576..06fb56e 100644
 --- a/main.c
 +++ b/main.c
 @@ -121,7 +121,7 @@ int main(int argc, char *argv[])

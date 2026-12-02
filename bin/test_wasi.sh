@@ -76,9 +76,39 @@ expect tools/minimap2/wasi/examples/v2.22.sh \
 	$'read1\t0\tchr1\t31\t60\t100M' \
 	$'read3\t0\tchr1\t381\t60\t100M'
 
+expect tools/perbase/wasi/examples/v1.4.1.sh \
+	$'chrT\t25\tA\t2\t1\t0\t0\t0\t0\t1' \
+	$'chrT\t21\t27\t3'
+
+expect tools/rammap/wasi/examples/v1.2.0.sh \
+	$'pair1\t99\tchr1\t151\t60\t100M\t=\t401\t350' \
+	$'transcript1\t0\tchr1\t101\t60\t150M200N150M200N150M'
+
 expect tools/seqkit/wasi/examples/v2.14.0.sh \
 	"seqs.fa  FASTA   DNA          2       10        4        5        6" \
 	$'>a\nNNACGT'
+
+expect tools/kentutils/wasi/examples/v437_base.sh \
+	"itemCount: 48" \
+	"mean: 3.325000" \
+	$'chr5\t1411027\t1411047\thDATA34401R\t0\t.\t1411027\t1411047\t221,55,118\t1\t20\t0\tagggggataaagggaaaggt' \
+	$'variableStep chrom=chr2 span=5\n11\t7\n201\t9.25'
+
+expect tools/lastz/wasi/examples/1.04.52.sh \
+	$'target\t100\t300\tquery\t-\t60\t260\t197/201\t98.0%\t18371' \
+	$'target\t100\t300\tquery\t-\t1.890000e+02'
+
+expect tools/seq-align/wasi/examples/dc419887c246e6da4f21847cbd6c48edab446e14.sh \
+	"hit 0.0 score: 6" \
+	$'AC---GT\nACCCCGT' \
+	"TACGA [3,13]"
+
+expect tools/ssw/wasi/examples/ad452ea8b3fff0d8abe085d2ccb20e866260721c.sh \
+	$'read1\t0\tchr1\t1\t4\t32=\t*\t0\t0\tACGTACGTACGTACGTGGCCTTAAGGCCTTAA\t*\tAS:i:64\tNM:i:0\tZS:i:56'
+
+expect tools/vcfanno/wasi/examples/v0.3.10.sh \
+	$'chr1\t100\t.\tA\tG\t50.0\tPASS\tknown_id=rs1;known_ac=12;known_af_percent=12.5' \
+	$'chr1\t250\t.\tT\tC\t50.0\tPASS\t.'
 
 # Should fail if we add an example but don't test it
 for example in tools/*/wasi/examples/*.sh; do
