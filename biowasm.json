@@ -333,7 +333,8 @@
 				},
 				{
 					"version": "1.21",
-					"branch": "1.21"
+					"branch": "1.21",
+					"wasi": true
 				}
 			]
 		},
@@ -595,7 +596,8 @@
 				{
 					"version": "1.21",
 					"branch": "1.21",
-					"dependencies": [{ "name": "htslib", "version": "1.21" }]
+					"dependencies": [{ "name": "htslib", "version": "1.21" }],
+					"wasi": true
 				}
 			]
 		},
