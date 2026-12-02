@@ -75,3 +75,25 @@ FILE *popen(const char *command, const char *mode) {
 pid_t getppid(void) {
 	return 0;
 }
+
+// WASI has no users, so answer as user 0, who is allowed everything
+uid_t getuid(void) { return 0; }
+uid_t geteuid(void) { return 0; }
+gid_t getgid(void) { return 0; }
+gid_t getegid(void) { return 0; }
+
+// WASI has no file permissions, so there is no mask to change
+mode_t umask(mode_t mask) {
+	return 0;
+}
+
+// WASI cannot create devices or named pipes
+int mknod(const char *path, mode_t mode, dev_t device) {
+	errno = ENOSYS;
+	return -1;
+}
+
+int mkfifo(const char *path, mode_t mode) {
+	errno = ENOSYS;
+	return -1;
+}

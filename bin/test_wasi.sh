@@ -210,6 +210,31 @@ expect tools/vidjil-algo/wasi/examples/release-2025.12.sh \
 	"TCAAGTGAATGCGTATTAGACATGGTACCATGAACTGTCGGTAACATCAG" \
 	"IGHV-example 0/GGTACC/5 IGHJ-example"
 
+expect tools/amrfinderplus/wasi/examples/amrfinder_v4.2.7.sh \
+	$'3\n58\n114' \
+	$'>prot3 third protein\nMAHHHHHHVDDDDKMLEVLFQGPSG' \
+	$'>prot2 geneB example protein\nMKKLLFAIPLVVPFYSHSAGNNFELDKKINE' \
+	"GFF file is consistent with the proteins"
+
+expect tools/bowtie2/wasi/examples/v2.4.2.sh \
+	$'read1\t0\tchr1\t31\t42\t50M' \
+	$'read2_reverse\t16\tchr1\t201\t42\t50M' \
+	$'read3_mismatch\t0\tchr1\t401\t40\t50M' \
+	"100.00% overall alignment rate"
+
+expect tools/diamond/wasi/examples/v2.2.8.sh \
+	$'query_protein\tMYG_ESCGI\t94.0\t151\t9\t0\t2\t152\t2\t152\t2.38e-103\t281' \
+	$'query_dna\tMYG_HORSE\t100\t80\t0\t0\t1\t240\t1\t80\t2.06e-57\t161'
+
+expect tools/hyphy/wasi/examples/2.5.57.sh \
+	"Log likelihood: -1646.76" \
+	"Transition/transversion rate ratio (kappa): 3.57" \
+	"Branch lengths: A 0.088, B 0.110, C 0.227"
+
+expect tools/mash/wasi/examples/v2.3.sh \
+	"200       1000      genome1.fa  genome1" \
+	$'genome1.fa\tgenome2.fa\t0.0261538\t0\t102/200'
+
 # Should fail if we add an example but don't test it
 for example in tools/*/wasi/examples/*.sh; do
 	if [[ " $TESTED " != *" $example "* ]]; then
