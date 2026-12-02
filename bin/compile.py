@@ -67,13 +67,6 @@ def compile(tool, versions=[], level=0):
 	# Repos cloned next to src/, e.g. HMMER needs Easel and SIMDe
 	tool_sources = tool_info.get("sources", [])
 
-	# Only the versions marked "wasi" in biowasm.json have a WASI build
-	if args.wasi:
-		versions = [v for v in versions if v.get("wasi")]
-		if len(versions) == 0:
-			print(f"Skipping {tool}: no WASI build for the requested versions.")
-			return
-
 	# Validate
 	if len(versions) == 0:
 		print(f"No valid versions found in biowasm.json for {tool}. Make sure versions don't start with 'v'.")
