@@ -94,7 +94,7 @@ function EM_GO() {
 WASI_CONFIGURE_FLAGS="--host=wasm32-wasi"
 # Emulate process IDs/CPU clocks/signals/mmap/ru_maxrss since not supported otherwise
 WASI_CFLAGS="-D_WASI_EMULATED_GETPID -D_WASI_EMULATED_PROCESS_CLOCKS -D_WASI_EMULATED_SIGNAL -D_WASI_EMULATED_MMAN -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Dru_maxrss=ru_utime.tv_sec*0"
-WASI_LDFLAGS="-lwasi-emulated-getpid -lwasi-emulated-process-clocks -lwasi-emulated-signal -lwasi-emulated-mman -lwasi-extras -Wl,--wrap=chmod -Wl,--unresolved-symbols=ignore-all -Wl,-z,stack-size=5242880 -Wl,--strip-debug"
+WASI_LDFLAGS="-lwasi-emulated-getpid -lwasi-emulated-process-clocks -lwasi-emulated-signal -lwasi-emulated-mman -lwasi-extras -lc-printscan-long-double -Wl,--wrap=chmod -Wl,--unresolved-symbols=ignore-all -Wl,-z,stack-size=5242880 -Wl,--strip-debug"
 # For tools written with x86 SSE calls: Emscripten's headers turn those into WebAssembly SIMD
 WASI_SIMD_CFLAGS="-msimd128 -D__SSE__ -D__SSE2__ -D__SSE3__ -D__SSSE3__ -D__SSE4_1__ -isystem $EMSDK/upstream/emscripten/system/include/compat"
 # Rust tools: like EM_RUST, for Rust's WASI target
@@ -107,7 +107,7 @@ function WASI_RUST() {
 	rustup target add wasm32-wasip1
 }
 
-# Functions that wasi-sdk's libc lacks or that always fail there (mkstemp, mkdtemp, chmod, popen)
+# Functions that wasi-sdk's libc lacks or that always fail there (mkstemp, mkdtemp, chmod, popen, getppid)
 WASI_EXTRAS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wasi-extras.c"
 # Install wasi-sdk on first use, plus the libraries many tools need, so -lz, -lbz2 and -llzma just work
 function WASI_SDK() {

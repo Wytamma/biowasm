@@ -110,6 +110,59 @@ expect tools/vcfanno/wasi/examples/v0.3.10.sh \
 	$'chr1\t100\t.\tA\tG\t50.0\tPASS\tknown_id=rs1;known_ac=12;known_af_percent=12.5' \
 	$'chr1\t250\t.\tT\tC\t50.0\tPASS\t.'
 
+expect tools/bhtsne/wasi/examples/1a62a5d3842944d832837b5522143cf892908f53.sh \
+	$'low1\t88.7448\t-78.4374' \
+	$'high6\t-223.298\t-18.8659'
+
+expect tools/hmmer/wasi/examples/hmmer-3.4.sh \
+	"2.3e-67  214.0   3.0    2.6e-67  213.9   3.0    1.0  1  MYG_ESCGI" \
+	"MYG_ESCGI 100 PIKYLEFISDAIIHVLHSRHPGDFGADAQAAMNKALELFRKDIAAKYK 147" \
+	"#=GR MYG_ESCGI PP" \
+	"1e-101  325.2   5.5   1.2e-101  325.1   5.5    1.0  1  MYG_ESCGI"
+
+expect tools/infernal/wasi/examples/infernal-1.1.5.sh \
+	"1 tRNA5                       5     3.73     74    72   21    2 0.783 0.489" \
+	"mrum-tRNA.1         GGAGCUAUAGCUCAAU.GGC.AGAGCGUUUGGCUGACAU" \
+	$'>tRNA5-sample1\nGUCCACAUGGUCCAGUUGGAGUACUUAUCCUUGGAGAGGAUGAGAUGCCGGGUUCGAUUC' \
+	"tRNA5                   -1.65    0.66    3.91    5.63    2.516  30.931   0.715   1.086      507     368    1535    1281" \
+	"(1) !   3.6e-32   71.4   0.0  mrum-tRNA.1      1     72 +  cm    no 0.50  -" \
+	"(1) !     1e-32   71.4   0.0  tRNA5          1     72 +  cm    no 0.50  -" \
+	"INFERNAL-1 [converted from 1.1.5]"
+
+expect tools/ivar/wasi/examples/v1.3.1.sh \
+	$'amplicon1_LEFT\t4' \
+	"Trimmed primers from 100% (8) of reads." \
+	$'ref\t40\tT\tC\t1\t0\t40\t3\t0\t40\t0.75\t4\t0.114286\tFALSE' \
+	$'>Consensus_consensus_threshold_0_quality_20\nTGCTG'
+
+expect tools/jq/wasi/examples/jq-1.7.sh \
+	$'BRCA1\nTP53' \
+	$'17\t100338' \
+	'["BRCA1","CFTR"]'
+
+expect tools/kalign/wasi/examples/v3.3.1.sh \
+	$'>1aab_\nGKGDPKKPRG-KMSSYAFFVQTSREEHKKKHPDASVNFSEFSKKCSERWKTMSAKEKGKF\nEDMAKADKARYEREMKTY-IPPKGE---------' \
+	$'>2lef_A\n-----MHI---KKPLNAFMLYMKEMRANVVAESTLKESAAINQILGRRWHALSREEQAKY\nYELARKERQLHMQLYPGWSARDNYGKKKKRKREK'
+
+expect tools/libarchive/wasi/examples/v3.7.2.sh \
+	"      128  01-01-26 11:00   notes/seqs.fa" \
+	" extracting: notes/readme.txt" \
+	"Two sequences for testing." \
+	$'>seq2\nTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTGGGGGGGGGGGGGGGGGGGGGGGGGGGG'
+
+expect tools/modbam2bed/wasi/examples/v0.9.5.sh \
+	$'ecoli1\t2576\t2577\t5mC\t500\t+\t2576\t2577\t0,0,0\t2\t100.00\t0\t1\t0\t0\t0' \
+	$'ecoli1\t2606\t2607\t5mC\t1000\t+\t2606\t2607\t0,0,0\t2\t50.00\t1\t1\t0\t0\t0'
+
+expect tools/tree/wasi/examples/2.0.4.sh \
+	"└── main.c" \
+	"2 directories, 3 files" \
+	'{"type":"file","name":"main.c","size":25}'
+
+expect tools/ViralConsensus/wasi/examples/1.0.0.sh \
+	"CCGTAATGCCTTTCCCTAACAGAGTTTTTCGAACTCGTGCTGTCGAGCGACGGAATTAGATCAGTTAAATGGCAGAAAACTGGCAGGGCTTTTAGTCGTGGGATGATCAGTGGGTAAAGG" \
+	$'0\t0\t4\t0\t0\t0\t4'
+
 # Should fail if we add an example but don't test it
 for example in tools/*/wasi/examples/*.sh; do
 	if [[ " $TESTED " != *" $example "* ]]; then

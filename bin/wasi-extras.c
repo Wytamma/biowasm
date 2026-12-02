@@ -70,3 +70,8 @@ FILE *popen(const char *command, const char *mode) {
 	errno = ENOSYS;
 	return NULL;
 }
+
+// WASI has no processes, so there is no parent to name
+pid_t getppid(void) {
+	return 0;
+}
