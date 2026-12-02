@@ -8,7 +8,8 @@ make -j4 -C native/build all_p
 # System headers that WASI lacks or keeps short, borrowed from Emscripten's libc so that the toolkit's
 # code for networking, processes, signals and users compiles. Local searches never reach that code
 HEADERS="netdb.h resolv.h arpa/nameser.h net/if.h sys/socket.h sys/un.h sys/ioctl.h bits/socket.h bits/ioctl.h bits/ioctl_fix.h"
-HEADERS="$HEADERS unistd.h signal.h bits/signal.h sys/wait.h sys/resource.h bits/resource.h sys/ipc.h sys/sem.h bits/ipc.h bits/ipcstat.h bits/sem.h"
+HEADERS="$HEADERS unistd.h signal.h bits/signal.h sys/wait.h sys/resource.h bits/resource.h"
+HEADERS="$HEADERS sys/ipc.h sys/sem.h sys/shm.h bits/ipc.h bits/ipcstat.h bits/sem.h bits/shm.h"
 HEADERS="$HEADERS pwd.h grp.h termios.h bits/termios.h syslog.h sys/sysmacros.h"
 for header in $HEADERS; do
 	mkdir -p wasi-headers/$(dirname $header)
@@ -19,8 +20,8 @@ done
 # -Uru_maxrss: Emscripten's sys/resource.h has that field, so undo the stand-in for it in WASI_CFLAGS
 # ac_cv_func_*: the toolkit insists that a Unix has these two functions
 ./configure AR="$AR cr" ac_cv_func_getpass=yes ac_cv_func_getpwuid=yes \
-  CPPFLAGS="-D__unix__ -I$PWD/wasi-headers -include wasi-extras.h $WASI_CFLAGS -Uru_maxrss" \
-  CFLAGS="-O3" CXXFLAGS="-O3 -include new -include exception $WASI_EXCEPTIONS_CFLAGS" \
+  CPPFLAGS="-D__unix__ -I$PWD/wasi-headers $WASI_CFLAGS -Uru_maxrss" \
+  CFLAGS="-O3" CXXFLAGS="-O3 -include new -include exception -include wasi-extras.h $WASI_EXCEPTIONS_CFLAGS" \
   --with-static \
   --without-debug \
   --without-mt \

@@ -235,8 +235,17 @@ expect tools/mash/wasi/examples/v2.3.sh \
 	"200       1000      genome1.fa  genome1" \
 	$'genome1.fa\tgenome2.fa\t0.0261538\t0\t102/200'
 
+expect tools/blast/wasi/examples/release/29.2.0.sh \
+	$'read\trandom_dna\t98.571\t70\t1\t0\t1\t70\t61\t130\t7.37e-34\t124' \
+	$'>random_dna:1-60 \nACCAGTCTTAGAATCTGATGACCGCCCGACGCAGGCGATCGCACTACTAGCCATAAGCCG' \
+	$'whale_myoglobin\tmyoglobin_dna\t87.342\t79\t10\t0\t2\t80\t4\t240\t7.92e-51\t144' \
+	$'whale_myoglobin_dna\tmyoglobin_dna\t86.441\t59\t8\t0\t4\t180\t4\t180\t2.76e-36\t131' \
+	$'query_protein\tMYG_ESCGI\t90.196\t153\t15\t0\t1\t153\t1\t153\t8.54e-99\t269' \
+	$'whale_myoglobin_dna\tMYG_ESCGI\t100.000\t60\t0\t0\t1\t180\t1\t60\t9.39e-43\t124' \
+	$'read\trandom_dna\t98.571\t70\t7.37e-34'
+
 # Should fail if we add an example but don't test it
-for example in tools/*/wasi/examples/*.sh; do
+for example in $(find tools/*/wasi/examples -name '*.sh'); do
 	if [[ " $TESTED " != *" $example "* ]]; then
 		FAILED=1
 		echo "FAIL $example has no expected output"

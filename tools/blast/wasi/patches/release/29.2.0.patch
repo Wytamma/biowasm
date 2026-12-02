@@ -110,6 +110,32 @@ index 02ea11f466..cb174c8248 100644
      res_state r;
  
      assert(!data->n_cand  &&  !data->empty);
+diff --git a/src/connect/ncbi_socket.c b/src/connect/ncbi_socket.c
+index 563d5a828c..d0220e11b5 100644
+--- a/src/connect/ncbi_socket.c
++++ b/src/connect/ncbi_socket.c
+@@ -816,6 +816,12 @@ static void x_ShowDataLayout(void)
+ #endif /*SOCK_HAVE_SHOWDATALAYOUT*/
+ 
+ 
++static void s_ShutdownAPIAtExit(void)
++{
++    SOCK_ShutdownAPI();
++}
++
++
+ static EIO_Status s_Init(void)
+ {
+     CORE_TRACE("[SOCK::InitializeAPI]  Enter");
+@@ -881,7 +887,7 @@ static EIO_Status s_Init(void)
+     {{
+         static void* /*bool*/ s_AtExitSet = 0/*false*/;
+         if (CORE_Once(&s_AtExitSet)
+-            &&  atexit((void (*)(void)) SOCK_ShutdownAPI) != 0) {
++            &&  atexit(s_ShutdownAPIAtExit) != 0) {
+             CORE_LOG_ERRNO_X(161, eLOG_Error, errno,
+                              "Failed to register exit handler");
+         }
 diff --git a/src/connect/ncbi_util.c b/src/connect/ncbi_util.c
 index c4f72a53bb..60ab7b5092 100644
 --- a/src/connect/ncbi_util.c

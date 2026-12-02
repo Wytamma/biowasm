@@ -97,3 +97,9 @@ int mkfifo(const char *path, mode_t mode) {
 	errno = ENOSYS;
 	return -1;
 }
+
+// WASI has no signals, so there are no handlers to set
+int sigaction(int signal, const void *action, void *previous) {
+	errno = ENOSYS;
+	return -1;
+}
