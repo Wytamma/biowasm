@@ -163,6 +163,53 @@ expect tools/ViralConsensus/wasi/examples/1.0.0.sh \
 	"CCGTAATGCCTTTCCCTAACAGAGTTTTTCGAACTCGTGCTGTCGAGCGACGGAATTAGATCAGTTAAATGGCAGAAAACTGGCAGGGCTTTTAGTCGTGGGATGATCAGTGGGTAAAGG" \
 	$'0\t0\t4\t0\t0\t0\t4'
 
+expect tools/ASTER/wasi/examples/v1.23.sh \
+	"((B:0,(C:0,(E:0,D:0)0.973118:0)0.973118:0):0,A:0);" \
+	"((B,(C,(E,D)0.951969:nan)0.980158:nan),A);" \
+	"((B:0,(C:0,(E:0,D:0)0.84058:0)0.98374:0):0,A:0);" \
+	"((B,(C,(E,D)61.9:0.287879)61.9:0.363636),A);" \
+	"((B,(C,(E,D)61.9)61.9),A);"
+
+expect tools/bedtools/wasi/examples/v2.31.0.sh \
+	$'chr1\t100\t200\tgeneA\tchr1\t150\t350\tpeak1\t50' \
+	$'chr1\t100\t400' \
+	$'chr2\t150\t1000' \
+	$'ref\t60\t120\trev4\t60\t-'
+
+expect tools/cawlign/wasi/examples/0.1.0.sh \
+	$'>partial\n----------ATCCGCGAAATGCAGTCAAATCAGGCACTAGTCAATATTCAACACTTGAATGCCAAACTATACCT---------------' \
+	$'>deletion\nTGCCTGGTACATCCGCGAAATGCAGTCAAACCAGGCACTA------ATTCAACATTTGAATGCCAAACTATACCTGTTTAGCCGTGTGTA'
+
+expect tools/fastp/wasi/examples/v0.20.1.sh \
+	$'@bad_tail\nAATGGCTGCTATTCCCGGGGACACTTTGC\n+\nIIIIIIIIIIIIIIIIIIIIIIIIIIIII' \
+	'"passed_filter_reads": 3' \
+	'"low_quality_reads": 1'
+
+expect tools/gffread/wasi/examples/v0.12.7.sh \
+	$'chr1\texample\ttranscript\t11\t90\t.\t+\t.\ttranscript_id "tx1"; gene_id "gene1"' \
+	$'>tx1\nCAATTCAAAACCATGTCCGTGAGGATACCAAATTCCTCCTTATTCAGGAC'
+
+expect tools/lsd2/wasi/examples/v.2.3.sh \
+	"rate 0.0275873, tMRCA 1980 , objective function 0.0285544" \
+	'C[&date="2009.78"]:18.1243'
+
+expect tools/mummer4/wasi/examples/v4.0.0rc1.sh \
+	$'>reference query 400 320\n100 300 261 61 4 4 0'
+
+expect tools/muscle/wasi/examples/5.1.0.sh \
+	$'>1aab_\nGK---GDPKKPRGKMSSYAFFVQTSREEHKKKHPDASVNFSEFSKKCSERWKTMSAKEKGKFEDMAKADKARYEREMKTY\n----------IPPKGE' \
+	$'>2lef_A\nM--------HIKKPLNAFMLYMKEMRANVVAESTL--KESAAINQILGRRWHALSREEQAKYYELARKERQLHMQLYPGW\nSARDNYGKKKKRKREK'
+
+expect tools/tn93/wasi/examples/v.1.0.11.sh \
+	'"Links found" : 2' \
+	"seq1,seq2,0.0171574" \
+	"seq3,seq4,0.0365657"
+
+expect tools/vidjil-algo/wasi/examples/release-2025.12.sh \
+	"==> keep 1 windows in 6 reads (85.714%)" \
+	"TCAAGTGAATGCGTATTAGACATGGTACCATGAACTGTCGGTAACATCAG" \
+	"IGHV-example 0/GGTACC/5 IGHJ-example"
+
 # Should fail if we add an example but don't test it
 for example in tools/*/wasi/examples/*.sh; do
 	if [[ " $TESTED " != *" $example "* ]]; then
