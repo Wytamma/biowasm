@@ -59,7 +59,7 @@ done
   --with-projects=scripts/projects/blast/project.lst \
   --with-build-root=wasm
 
-NCBI_DATATOOL_PATH="$(realpath native/bin)" make -k -j4 -C wasm/build all_p \
+NCBI_DATATOOL_PATH="$(realpath native/bin)" make -j4 -C wasm/build all_p \
 	LDFLAGS="$WASI_LDFLAGS $WASI_EXCEPTIONS_LDFLAGS -lsqlite3"
 
 for program in blastn blastp blastx tblastn tblastx makeblastdb blastdbcmd blast_formatter; do
